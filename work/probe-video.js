@@ -1,0 +1,1 @@
+console.log(await p.evaluate(async()=>{let cfg={width:1920,height:1080,framerate:60,bitrate:31000000,codec:'avc1.64002a',latencyMode:'realtime',avc:{format:'annexb'}};let m=[];for(let hw of ['no-preference','prefer-hardware','prefer-software'])m.push(await VideoEncoder.isConfigSupported({...cfg,hardwareAcceleration:hw}));return m}));

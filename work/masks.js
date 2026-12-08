@@ -1,0 +1,11 @@
+await p.waitForFunction(()=>!first); console.log(await p.evaluate(()=>{
+ let w=640,h=360,F=target(w,h),buf=new Uint8Array(w*h*4);let maskP=program('layout(location=0)in vec3 p;layout(location=3)in vec4 matInfo;layout(location=4)in vec2 uv;uniform mat4 m,vp;out vec2 tc;flat out float layer;void main(){layer=matInfo.z;tc=uv;gl_Position=vp*m*vec4(p,1.);}','in vec2 tc;flat in float layer;out vec4 frag;uniform sampler2D atlas;void main(){if(layer>19.5 && texture(atlas,tc).a<.42)discard;frag=vec4(1.);}');
+ let tests=[];for(let run=0;run<12;run++){let report={run,overlapPixels:[0,0,0],bad:0,extents:[640,0],example:null,gaps:[640,640,640],where:[0,0,0]};
+ for(let i=0;i<47;i++){
+  now=i*.6476+.036;dt=.18;mode=0;lane=0;lean=[0,1,-1,0,0,1,-1,1,-1,Math.sin(now*2.9),Math.cos(now*3.21),.93][run];boost=[0,1,1,1,0,0,0,0,0,.5+.5*Math.sin(now*2.138),.5+.5*Math.cos(now*2.14),.91][run];wheelie=[0,1,1,0,0,0,0,1,1,.5+.5*Math.cos(now*4.481),.5+.5*Math.cos(now*3.28),.52][run];ult=run===10||run===11?3:0;fire=run===4?.8:0;crank=now*10;pass=[];setupCam();vehicles();addEffects();out(F);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.colorMask(true,true,true,true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);bind(maskP);tex(atlas,3,'atlas');um('vp',vp);let j=0;for(let q of pass){if(q.g===gBike)j=1;if(q.g===cBike)j=2;if(q.g===cop)j=3;if(q.g===wingMesh||q.g===jetMesh)j=0;gl.colorMask(j===0,j===1,j===2,j===3);gl.bindVertexArray(q.g.vao);um('m',q.m);gl.drawElements(gl.TRIANGLES,q.g.count,gl.UNSIGNED_INT,0)}
+  gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,buf);let o=[0,0,0];for(let k=0;k<buf.length;k+=4){if(buf[k]|buf[k+1]|buf[k+2]|buf[k+3]){let x=(k>>2)%w;report.extents[0]=Math.min(report.extents[0],x);report.extents[1]=Math.max(report.extents[1],x)}if(buf[k]&&buf[k+1])o[0]++;if(buf[k+1]&&buf[k+2])o[1]++;if(buf[k+2]&&buf[k+3])o[2]++}
+  for(let y=0;y<h;y++){let r=[-1,-1,-1,-1],l=[642,642,642,642];for(let x=0;x<w;x++)for(let j=0;j<4;j++){if(buf[(y*w+x)*4+j]!==0){if(l[j]>640)l[j]=x;r[j]=x}}for(let j=0;j<3;j++){if(l[j+1]-r[j]<report.gaps[j]){report.gaps[j]=l[j+1]-r[j];report.where[j]=[r[j],l[j+1],h-y]}}}
+  if(o.some(v=>v>0)){report.bad++;if(!report.example)report.example={now,o};for(let j=0;j<3;j++)report.overlapPixels[j]=Math.max(report.overlapPixels[j],o[j])}
+ }tests.push(report)}
+ gl.colorMask(true,true,true,true);return JSON.stringify(tests)
+}));

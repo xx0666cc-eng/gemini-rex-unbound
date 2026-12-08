@@ -1,0 +1,1 @@
+await p.waitForFunction(()=>!first);console.log(await p.evaluate(()=>{let gs={trike,triWheel,rexBody,rexHead,rexJaw,legTop,legLow,boot,cycleWheel,gBike,cBike,cop,copWheel,robot,pelican,scarfBit,birdWing,ship,bridge,gate,pier,barrier,neonHigh,bayHigh,halo};return Object.entries(gs).map(([k,g])=>[k,g.count/3,pass.filter(q=>q.g===g).length])}));

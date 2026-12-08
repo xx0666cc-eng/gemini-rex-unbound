@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><meta name="color-scheme" content="dark">
+<title>GEMINI REX: UNBOUND  /  暴龙狂飙</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden;background:#070d16;user-select:none;width:100%;height:100%;font-family:'Segoe UI','Microsoft YaHei',sans-serif}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}#hud{cursor:grab}#hud:active{cursor:grabbing}
+#boot{position:absolute;inset:0;display:grid;place-content:center;background:radial-gradient(ellipse at 55% 10%,#203449,#070b14 79%);text-align:center;color:white;font-weight:800;font-style:italic;letter-spacing:-.04em;font-size:clamp(36px,6vw,108px);pointer-events:none}#boot b{color:#e2ff15}#boot small{font-size:14px;letter-spacing:.2em;font-style:normal;color:#b1c9d9}#boot div{height:4px;background:#e2ff15;margin:13px 1% 21px;transform:skew(-32deg);animation:load .92s ease-in-out infinite alternate;transform-origin:0 0}@keyframes load{from{scale:.2 1}to{scale:1 1}}#err{display:none;position:absolute;inset:20%;background:#101927;color:#fff;padding:32px;overflow:auto;white-space:pre-wrap;user-select:text}
+</style></head><body>
+<canvas id="view" aria-label="GEMINI REX: UNBOUND 三维竞速实景"></canvas><canvas id="hud" aria-label="赛车仪表盘。按 H 查看操作，M 开关声音，T 切换世界，C 切换视角，P 拍照，V 录屏"></canvas>
+<section id="boot"><span>GEMINI REX <b>UNBOUND</b></span><div></div><small>G2077 　/　 正在铺设跨海高速</small></section><pre id="err"></pre>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cv=$('view'),ui=$('hud'),ctx=ui.getContext('2d'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:false});
+function fatal(s){$('boot').style.display='none';$('err').style.display='block';$('err').textContent='GEMINI REX  /  '+s}
+window.addEventListener('error',e=>fatal(e.message+'  ·  '+e.lineno));if(!gl)throw Error('需要 WebGL 2。请使用启用硬件加速的 Edge 或 Chrome。');
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fatal('图形上下文中断，请稍候…')});cv.addEventListener('webglcontextrestored',()=>location.reload());
+const PI=Math.PI,TAU=2*PI,{sin,cos,sqrt,abs,min,max,pow,hypot,atan2,floor,ceil,round,exp}=Math,clamp=(x,l=0,h=1)=>min(h,max(l,x)),mix=(x,y,t)=>x+(y-x)*t,smooth=(x,a=0,b=1)=>{let k=clamp((x-a)/(b-a));return k*k*(3-2*k)},mod=(x,n)=>((x%n)+n)%n;
+let seed=77119;function rng(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}const rr=(a,b)=>mix(a,b,rng()),pick=a=>a[floor(rng()*a.length)];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(hypot(...a)||1)),lerp=(a,b,t)=>add(a,mul(sub(b,a),t));
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],O=[0,0,0],mat=(a,b,c,d=O)=>[...a,0,...b,0,...c,0,...d,1],I=mat(X,Y,Z),T=(x=0,y=0,z=0)=>mat(X,Y,Z,[x,y,z]),S=(x,y=x,z=x)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1],RX=t=>mat(X,[0,cos(t),sin(t)],[0,-sin(t),cos(t)]),RY=t=>mat([cos(t),0,-sin(t)],Y,[sin(t),0,cos(t)]),RZ=t=>mat([cos(t),sin(t),0],[-sin(t),cos(t),0],Z);
+function mm(a,b){let m=Array(16);for(let j=0;j<16;j+=4)for(let i=0;i<4;i++)m[i+j]=a[i]*b[j]+a[i+4]*b[j+1]+a[i+8]*b[j+2]+a[i+12]*b[j+3];return m}
+const M=(...a)=>a.reduce(mm),vec=(a,[x,y,z],w=0)=>[a[0]*x+a[4]*y+a[8]*z+a[12]*w,a[1]*x+a[5]*y+a[9]*z+a[13]*w,a[2]*x+a[6]*y+a[10]*z+a[14]*w],pt=(a,p)=>vec(a,p,1);
+function look(e,d,up=Y){let z=norm(sub(e,d)),x=norm(cross(up,z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}
+function persp(f,a,n=.065,b=480,h=0,v=0){let y=1/Math.tan(f/2);return [y/a,0,0,0,0,y,0,0,2*h,2*v,(b+n)/(n-b),-1,0,0,2*b*n/(n-b),0]}
+const ortho=(x,y,n,f)=>[1/x,0,0,0,0,1/y,0,0,0,0,2/(n-f),0,0,0,(f+n)/(n-f),1];
+function along(a,b,r=1){let q=sub(b,a),z=norm(q),x=norm(cross(abs(z[1])>.996?Z:Y,z)),y=cross(z,x);return mat(mul(x,r),mul(y,r),q,a)}
+let W,H,A,now=0,dt=0,travel=0,vK=230,night=false,paused=false,help=false,noui=false,mode=0,steer=0,lane=0,lean=0,wheelie=0,nitro=1,boost=0,ult=0,charge=1,fire=0,honk=0,flash=0,cut=0,camYaw=0,camPitch=0,zoom=1,fps=60,crank=0,heat=0,photo=false,quality=1,cam,forward,right,up,vp,sv,eyeF,offX,offY,lights,actors=[],pass=[],effects=[],worldParts=[],buttons=[],ghost=[],keys={},barks=[],anchors=[],toast='',toastTime=0;
+const sides=[-1,1],texSize=2048,glc=gl;
+const VERT=gl.VERTEX_SHADER,FRAG=gl.FRAGMENT_SHADER,BUF=gl.ARRAY_BUFFER,FBO=gl.FRAMEBUFFER,TEX=gl.TEXTURE_2D;
+function program(vs,fs){let p=gl.createProgram();for(let [type,src] of [[VERT,vs],[FRAG,fs]]){let h=gl.createShader(type);gl.shaderSource(h,'#version 300 es\nprecision highp float;precision highp int;\n'+src);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h);gl.deleteShader(h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));p.u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){let n=gl.getActiveUniform(p,i).name.replace('[0]','');p.u[n]=gl.getUniformLocation(p,n)}return p}
+let u;function bind(p){gl.useProgram(p);u=p.u}function uf(k,...v){gl['uniform'+v.length+'f'](u[k],...v)}function um(k,m){gl.uniformMatrix4fv(u[k],false,m)}
+function tex(t,i,s){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(TEX,t);if(s)gl.uniform1i(u[s],i)}
+function texture(w,h,mode=gl.LINEAR,fmt=gl.RGBA8){const t=gl.createTexture();gl.bindTexture(TEX,t);let d=fmt===gl.DEPTH_COMPONENT24;gl.texImage2D(TEX,0,fmt,w,h,0,d?gl.DEPTH_COMPONENT:gl.RGBA,d?gl.UNSIGNED_INT:fmt===gl.RGBA16F?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);for(let k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(TEX,k,mode);for(let q of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(TEX,q,gl.CLAMP_TO_EDGE);return t}
+function canvasTex(c,repeat=true){let t=gl.createTexture();gl.bindTexture(TEX,t);gl.texImage2D(TEX,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(TEX);gl.texParameteri(TEX,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(!repeat)for(let q of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(TEX,q,gl.CLAMP_TO_EDGE);let an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(TEX,an.TEXTURE_MAX_ANISOTROPY_EXT,min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return t}
+function target(w,h,depth=false,ms=0,fmt=gl.RGBA8){let t={w,h,fb:gl.createFramebuffer(),rb:[]};gl.bindFramebuffer(FBO,t.fb);function attach(type,dep){let b=gl.createRenderbuffer();t.rb.push(b);gl.bindRenderbuffer(gl.RENDERBUFFER,b);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,ms,type,w,h);gl.framebufferRenderbuffer(FBO,dep?gl.DEPTH_ATTACHMENT:gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,b)}
+if(ms)attach(fmt,false);else{t.tex=texture(w,h,gl.LINEAR,fmt);gl.framebufferTexture2D(FBO,gl.COLOR_ATTACHMENT0,TEX,t.tex,0)}if(depth)attach(gl.DEPTH_COMPONENT24,true);if(gl.checkFramebufferStatus(FBO)!==gl.FRAMEBUFFER_COMPLETE)throw Error('离屏渲染缓冲区创建失败');return t}
+function drop(t){if(t){gl.deleteFramebuffer(t.fb);if(t.tex)gl.deleteTexture(t.tex);t.rb.forEach(x=>gl.deleteRenderbuffer(x))}}
+function out(t){gl.bindFramebuffer(FBO,t?t.fb:null);gl.viewport(0,0,t?t.w:W,t?t.h:H)}
+const quadVS=`out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,1.,1.);}`;
+const full=()=>{gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3)};
+

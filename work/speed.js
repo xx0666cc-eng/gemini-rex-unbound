@@ -1,0 +1,1 @@
+console.log(await p.evaluate(async()=>{let t=performance.now();for(let i=0;i<38;i++){await new Promise(requestAnimationFrame);now+=.025;travel+=.56;crank+=.22;render();if(i===5)t=performance.now()}return {fps:32000/(performance.now()-t),err:gl.getError()}}));await snap('run');await p.evaluate(()=>{night=true;render()});await snap('neon');

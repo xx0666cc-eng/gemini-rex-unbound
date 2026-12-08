@@ -1,0 +1,57 @@
+;FFMETADATA1
+title=GEMINI REX: UNBOUND · 实机演示
+comment=暴雨港湾与 2077 霓虹夜城 · 原生 WebGL2 游戏画面与 WebAudio 音轨
+
+[CHAPTER]
+TIMEBASE=1/60
+START=0
+END=436
+title=暴雨港湾 · 四车追击
+
+[CHAPTER]
+TIMEBASE=1/60
+START=436
+END=764
+title=追尾跟拍 · 压弯漂移
+
+[CHAPTER]
+TIMEBASE=1/60
+START=764
+END=1091
+title=侧向追焦 · 翘头与咆哮
+
+[CHAPTER]
+TIMEBASE=1/60
+START=1091
+END=1418
+title=五色残影 · 斯安威斯坦
+
+[CHAPTER]
+TIMEBASE=1/60
+START=1418
+END=1636
+title=2077 · 霓虹夜城
+
+[CHAPTER]
+TIMEBASE=1/60
+START=1636
+END=1855
+title=氮气加速 · 穿越光环
+
+[CHAPTER]
+TIMEBASE=1/60
+START=1855
+END=2073
+title=侧拍 · 双目激光
+
+[CHAPTER]
+TIMEBASE=1/60
+START=2073
+END=3164
+title=360° 环绕 · 霓虹高架
+
+[CHAPTER]
+TIMEBASE=1/60
+START=3164
+END=3600
+title=全员同框 · 终极冲刺

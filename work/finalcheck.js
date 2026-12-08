@@ -1,0 +1,1 @@
+await p.waitForFunction(()=>typeof first!=='undefined'&&!first);await p.waitForTimeout(650);await snap('hud');await p.keyboard.press("KeyT");await p.waitForTimeout(1900);await snap('city');console.log(await p.evaluate(()=>({err:gl.getError(),fps,now,buttons,night,pass:pass.length})));
